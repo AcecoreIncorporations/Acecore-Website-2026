@@ -40,41 +40,6 @@ export const orderStatuses = {
   },
 };
 
-function createOrderId() {
-  return `AC-${String(Math.floor(10000 + Math.random() * 90000))}`;
-}
-
-function configurationSummary(view) {
-  const solar = String(view.configurationLabel || '').toLowerCase().includes('solar');
-  return `${view.quantityValue} · ${solar ? 'Solar included configuration' : 'Home backup configuration'}`;
-}
-
-export function createConfirmedOrder({ view, email, orderNote, session }) {
-  return {
-    orderId: createOrderId(),
-    createdAt: new Date().toISOString(),
-    status: 'received',
-    email: email || view.email || '',
-    orderNote: orderNote || '',
-    product: {
-      id: view.modelId,
-      packageId: view.packageId,
-      name: view.productName,
-      quantity: view.quantity,
-      quantityValue: view.quantityValue,
-      configuration: view.configurationLabel,
-      configurationSummary: configurationSummary(view),
-      amount: Number.isFinite(view.amount) ? view.amount : null,
-    },
-    delivery: {
-      address: view.address,
-      shippingMethod: 'Standard delivery',
-      customerName: view.customerName,
-    },
-    quotationNumber: session?.quotationNumber || null,
-  };
-}
-
 export function getOrderStatus(order) {
   return orderStatuses[order?.status] || orderStatuses.received;
 }

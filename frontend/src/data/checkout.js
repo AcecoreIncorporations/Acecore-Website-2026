@@ -45,7 +45,6 @@ export const checkoutCopy = {
   emptyDescription: 'Configure a Powercell to continue to checkout.',
   emptyPricing: 'Back to Pricing',
   emptyConfigure: 'Configure your Powercell',
-  pendingMessage: 'Checkout UI complete. Payment processing is not connected yet.',
 };
 
 export const checkoutSteps = [

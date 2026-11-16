@@ -1,0 +1,84 @@
+{
+  "packages": [
+    {
+      "id": "prime-solar",
+      "model": "prime",
+      "config": "solar",
+      "name": "POWERCELL PRIME",
+      "amount": 3050000
+    },
+    {
+      "id": "prime-no-panel",
+      "model": "prime",
+      "config": "powercell",
+      "name": "POWERCELL PRIME",
+      "amount": 2600000
+    },
+    {
+      "id": "prime-plus-solar",
+      "model": "prime-plus",
+      "config": "solar",
+      "name": "POWERCELL PRIME+",
+      "amount": 5200000
+    },
+    {
+      "id": "prime-plus-no-panel",
+      "model": "prime-plus",
+      "config": "powercell",
+      "name": "POWERCELL PRIME+",
+      "amount": 4300000
+    },
+    {
+      "id": "ultra-solar",
+      "model": "ultra",
+      "config": "solar",
+      "name": "POWERCELL ULTRA",
+      "amount": 10000000
+    },
+    {
+      "id": "ultra-no-panel",
+      "model": "ultra",
+      "config": "powercell",
+      "name": "POWERCELL ULTRA",
+      "amount": 8200000
+    }
+  ],
+  "materials": {
+    "bungalow": 150000,
+    "duplex": 200000,
+    "storyBuilding": 250000,
+    "warehouse": 180000
+  },
+  "logistics": {
+    "rivers": 80000,
+    "imo": 150000,
+    "abia": 150000,
+    "anambra": 150000,
+    "akwaIbom": 150000,
+    "bayelsa": 150000,
+    "delta": 150000,
+    "enugu": 200000,
+    "ebonyi": 200000,
+    "adamawa": 300000,
+    "bauchi": 300000,
+    "benue": 300000,
+    "borno": 300000,
+    "gombe": 300000,
+    "jigawa": 300000,
+    "kaduna": 300000,
+    "kano": 300000,
+    "katsina": 300000,
+    "kebbi": 300000,
+    "kogi": 300000,
+    "kwara": 300000,
+    "nasarawa": 300000,
+    "niger": 300000,
+    "plateau": 300000,
+    "sokoto": 300000,
+    "taraba": 300000,
+    "yobe": 300000,
+    "zamfara": 300000
+  },
+  "defaultMaterials": 100000,
+  "defaultLogistics": 250000
+}

@@ -9,6 +9,8 @@ import {
 } from './controllers/pricingController.js';
 import { handleContactSubmission } from './controllers/contactController.js';
 
+import { initializePayment, verifyPayment, paymentWebhook, verifyWebhookSignature, PaymentInputError } from './services/paymentService.js';
+
 const PORT = process.env.PORT || 5001;
 
 function sendJson(res, statusCode, data) {
@@ -33,6 +35,7 @@ function parseJsonBody(req) {
       }
     });
     req.on('end', () => {
+      req.rawBody = body;
       if (!body) return resolve({});
       try {
         resolve(JSON.parse(body));
@@ -155,6 +158,34 @@ export function createServer() {
               error: err.message,
             });
           }
+        }
+      }
+
+      if (pathname.startsWith('/api/payments/')) {
+        res.setHeader('Cache-Control', 'no-store');
+        if (method !== 'POST') return sendJson(res, 405, { success: false, error: 'Method not allowed.' });
+        try {
+          const body = await parseJsonBody(req);
+          if (pathname === '/api/payments/webhook' && !verifyWebhookSignature(req.rawBody, req.headers)) {
+            return sendJson(res, 401, { success: false, error: 'Invalid webhook signature.' });
+          }
+          if (pathname === '/api/payments/initialize') {
+            return sendJson(res, 200, { success: true, ...await initializePayment(body) });
+          }
+          if (pathname === '/api/payments/verify') {
+            return sendJson(res, 200, { success: true, order: await verifyPayment(body.reference) });
+          }
+          if (pathname === '/api/payments/webhook') {
+            await paymentWebhook(body);
+            return sendJson(res, 200, { success: true });
+          }
+          return sendJson(res, 404, { success: false, error: 'Payment route not found.' });
+        } catch (error) {
+          console.error('[Payments]', error.message);
+          return sendJson(res, error instanceof PaymentInputError ? 400 : 503, {
+            success: false,
+            error: error instanceof PaymentInputError ? error.message : 'Payment could not be completed or verified. Please retry or contact support@acecore.tech with your reference.',
+          });
         }
       }
 

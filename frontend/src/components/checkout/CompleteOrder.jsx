@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import {
   checkoutCopy,
   checkoutPaymentMethod,
   checkoutPaymentMethods,
 } from '../../data/checkout';
-import { createConfirmedOrder } from '../../data/confirmation';
+import { initializePayment } from '../../services/paymentApi';
 import { formatNaira } from '../../lib/formatNaira';
 import { getQuoteSession, setQuoteSession } from '../../lib/quoteSession';
 
@@ -15,11 +15,13 @@ function isValidEmail(value) {
 }
 
 export default function CompleteOrder({ view }) {
-  const navigate = useNavigate();
+  const submitting = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const pendingPayment = getQuoteSession()?.pendingPayment;
   const [email, setEmail] = useState(view.email);
   const [orderNote, setOrderNote] = useState(() => getQuoteSession()?.orderNote || '');
-  const [selectedPlan, setSelectedPlan] = useState('full');
-  const [selectedMethod, setSelectedMethod] = useState(checkoutPaymentMethod.id);
+  const [selectedPlan, setSelectedPlan] = useState(() => getQuoteSession()?.paymentPlan || 'full');
+  const [selectedMethod, setSelectedMethod] = useState(() => getQuoteSession()?.paymentMethod || checkoutPaymentMethod.id);
   const [errors, setErrors] = useState({});
 
   const fullOrderTotal = useMemo(() => Number(view.amount) || 0, [view.amount]);
@@ -31,8 +33,7 @@ export default function CompleteOrder({ view }) {
     return fullOrderTotal;
   }, [fullOrderTotal, selectedPlan]);
   const remainingBalance = Math.max(fullOrderTotal - amountPayableNow, 0);
-  const selectedPaymentMethod =
-    checkoutPaymentMethods.find((method) => method.id === selectedMethod) || checkoutPaymentMethods[0];
+
 
   const updateEmail = (value) => {
     setEmail(value);
@@ -57,7 +58,8 @@ export default function CompleteOrder({ view }) {
     return next;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
+    if (submitting.current) { event.preventDefault(); return; }
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -66,15 +68,25 @@ export default function CompleteOrder({ view }) {
       return;
     }
 
-    const session = getQuoteSession();
-    const order = createConfirmedOrder({
-      view,
-      email,
-      orderNote: orderNote.trim(),
-      session,
-    });
-    setQuoteSession({ orderNote: orderNote.trim(), order, paymentPlan: selectedPlan, paymentMethod: selectedMethod });
-    navigate('/order-confirmation');
+    submitting.current = true;
+    setBusy(true);
+    try {
+      const session = getQuoteSession();
+      const result = await initializePayment({
+        packageId: view.packageId, expectedTotal: fullOrderTotal,
+        email: email.trim(), customerName: view.customerName, address: view.address,
+        facilityType: session?.form?.facilityType || '', state: session?.form?.state || '',
+        orderNote: orderNote.trim(), paymentPlan: selectedPlan, paymentMethod: selectedMethod,
+      });
+      if (!result.authorizationUrl?.startsWith('https://checkout.paystack.com/')) throw new Error('Unable to open Paystack checkout.');
+      setQuoteSession({ orderNote: orderNote.trim(), order: null, paymentPlan: selectedPlan,
+        paymentMethod: selectedMethod, pendingPayment: result.reference });
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      setErrors({ payment: error.message || 'Unable to start payment. Please try again.' });
+      submitting.current = false;
+      setBusy(false);
+    }
   };
 
   const primaryButtonLabel =
@@ -215,9 +227,13 @@ export default function CompleteOrder({ view }) {
           </p>
         ) : null}
 
-        <Button type="submit" variant="brand" className="checkout-form__submit">
-          {primaryButtonLabel}
+        <Button type="submit" variant="brand" className="checkout-form__submit" disabled={busy} aria-busy={busy}>
+          {busy ? 'Opening Paystack…' : primaryButtonLabel}
         </Button>
+
+        {pendingPayment ? (
+          <p role="status">Already attempted payment? <Link to={`/checkout?reference=${encodeURIComponent(pendingPayment)}`}>Check your previous payment</Link> before paying again.</p>
+        ) : null}
 
         <p className="checkout-form__policy">
           {checkoutCopy.policyBefore}

@@ -3,11 +3,11 @@
  * Handles submitting user contact inquiries to the Acecore backend
  */
 
-const API_BASE = '/api';
+import { apiEndpoint } from './apiEndpoint';
 
 export async function submitContactForm({ fullName, email, phone, message }) {
   try {
-    const response = await fetch(`${API_BASE}/contact`, {
+    const response = await fetch(apiEndpoint('contact'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -22,7 +22,7 @@ export async function submitContactForm({ fullName, email, phone, message }) {
 
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
+    if (!response.ok || data.success !== true || data.preview) {
       return {
         success: false,
         error:

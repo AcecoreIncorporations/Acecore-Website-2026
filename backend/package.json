@@ -7,9 +7,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
-    "test": "node tests/pricing.test.js && node tests/contact.test.js",
+    "test": "node tests/pricing.test.js && node tests/contact.test.js && npm run test:payments",
     "test:pricing": "node tests/pricing.test.js",
-    "test:contact": "node tests/contact.test.js"
+    "test:contact": "node tests/contact.test.js",
+    "test:payments": "node tests/payments.test.js && php tests/payments.test.php"
   },
   "keywords": ["acecore", "clean-energy", "pricing-api"],
   "author": "Acecore Incorporations",

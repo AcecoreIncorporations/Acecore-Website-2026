@@ -48,5 +48,5 @@ export function isCheckoutReady(session = memory) {
 
 export function isOrderConfirmed(session = memory) {
   const order = session?.order;
-  return Boolean(order?.orderId && order?.createdAt && order?.product?.name);
+  return Boolean(order?.orderId && order?.createdAt && order?.product?.name && order?.payment?.status === 'success');
 }

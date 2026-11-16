@@ -223,7 +223,7 @@ function send_php_smtp($host, $port, $secure, $user, $pass, $from, $to, $replyTo
 }
 
 // 3. Dispatch Logic
-$isSmtpConfigured = defined('SMTP_HOST') && SMTP_HOST !== '' && defined('SMTP_USER') && SMTP_USER !== '';
+$isSmtpConfigured = defined('SMTP_HOST') && SMTP_HOST !== '' && defined('SMTP_USER') && SMTP_USER !== '' && defined('SMTP_PASS') && SMTP_PASS !== '';
 
 if ($isSmtpConfigured) {
     try {
@@ -251,7 +251,7 @@ if ($isSmtpConfigured) {
         $headers = "From: " . CONTACT_FROM_EMAIL . "\r\n" .
                    "Reply-To: " . $email . "\r\n" .
                    "Content-Type: text/html; charset=UTF-8\r\n";
-        if (@mail(CONTACT_TO_EMAIL, $subject, $htmlBody, $headers)) {
+        if (function_exists('mail') && @mail(CONTACT_TO_EMAIL, $subject, $htmlBody, $headers)) {
             send_json_response(200, [
                 'success' => true,
                 'message' => 'Thank you! Your message has been sent to our team.'
@@ -264,14 +264,20 @@ if ($isSmtpConfigured) {
         ]);
     }
 } else {
-    // If SMTP credentials not yet provided, operate in Development Preview Mode
-    // Log inquiry to local file for verification without failing
-    $logEntry = date('Y-m-d H:i:s') . " | {$fullName} <{$email}> | Phone: {$phone} | Message: " . str_replace("\n", " ", $message) . "\n";
-    @file_put_contents(__DIR__ . '/inquiries.log', $logEntry, FILE_APPEND);
+    // cPanel can deliver through its local mail server without SMTP credentials.
+    $headers = "From: " . CONTACT_FROM_EMAIL . "\r\n" .
+               "Reply-To: " . $email . "\r\n" .
+               "Content-Type: text/html; charset=UTF-8\r\n";
+    if (function_exists('mail') && @mail(CONTACT_TO_EMAIL, $subject, $htmlBody, $headers)) {
+        send_json_response(200, [
+            'success' => true,
+            'message' => 'Thank you! Your message has been sent to our team.'
+        ]);
+    }
 
-    send_json_response(200, [
-        'success' => true,
-        'message' => 'Thank you! Your message has been received (Development Preview Mode).',
-        'preview' => true
+    error_log('[Acecore Contact API] Server mail failed. Configure SMTP_HOST, SMTP_USER and SMTP_PASS.');
+    send_json_response(503, [
+        'success' => false,
+        'error' => 'Email delivery is currently unavailable. Please email support@acecore.tech directly.'
     ]);
 }

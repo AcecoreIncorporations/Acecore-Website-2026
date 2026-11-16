@@ -1,3 +1,4 @@
+import { formatNaira } from '../../lib/formatNaira';
 import checkIcon from '../../assets/icons/confirmation-check.png';
 import { confirmationCopy, formatOrderDate, getOrderStatus } from '../../data/confirmation';
 
@@ -25,6 +26,10 @@ export default function ConfirmationSummary({ order }) {
           <p className="confirmation-hero__order">
             {confirmationCopy.orderLabel} #{order.orderId}
           </p>
+          {order.payment.mode === 'test' ? <p role="status">Test payment — no real money was collected.</p> : null}
+          <p>Payment received: {formatNaira(order.payment.amount / 100)}{order.payment.plan === 'deposit' ? ' (70% deposit)' : ''}</p>
+          {order.payment.remainingBalance > 0 ? <p>Remaining balance: {formatNaira(order.payment.remainingBalance / 100)}</p> : null}
+          <p>Payment reference: {order.payment.reference}</p>
           <p className="confirmation-hero__date">{formatOrderDate(order.createdAt)}</p>
         </div>
       </div>

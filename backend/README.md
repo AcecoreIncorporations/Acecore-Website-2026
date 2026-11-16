@@ -6,7 +6,7 @@ A lightweight, zero-dependency Node.js REST API service for dynamic product pric
 
 - **Zero External Dependencies**: Implemented natively with `node:http`, `node:tls`, and `node:net`, guaranteeing instant startup, zero vulnerability exposure, and offline execution without downloading external npm packages.
 - **Dynamic Pricing Service**: Serves live pricing plans, configurations, and specs stored in `data/pricing.json`.
-- **Contact Us Email SMTP Service**: Native RFC 5321/5322 socket transport + optional nodemailer fallback. Includes safe [SMTP Preview Mode] when credentials are not yet configured.
+- **Contact Us Email SMTP Service**: Native RFC 5321/5322 socket transport + optional nodemailer fallback. Returns a delivery error when credentials are not configured.
 - **CORS & Proxy Ready**: Built-in CORS headers for cross-origin access and seamlessly proxied via Vite at `/api/*`.
 - **Offline / Fallback Resilience**: Designed to work in concert with the frontend fallback so the client never crashes if the backend is restarting.
 
@@ -28,7 +28,7 @@ SMTP_PASS=your_16_char_app_password
 CONTACT_TO_EMAIL=support@acecore.tech
 CONTACT_FROM_EMAIL=support@acecore.tech
 ```
-> **Note**: If `.env` is omitted or SMTP credentials are left blank, the backend operates in **SMTP Preview Mode**, safely logging inquiries to the terminal for debugging without failing requests.
+> **Note**: If `.env` is omitted or SMTP credentials are left blank, contact submissions return a delivery error. Configure all SMTP credentials before accepting inquiries.
 
 ### 2. Start the Server
 ```bash
@@ -79,7 +79,7 @@ backend/
 │   │   ├── contactController.js  # Validation, sanitization & email dispatch
 │   │   └── pricingController.js  # Dynamic pricing logic & persistence
 │   ├── services/
-│   │   └── emailService.js       # Native TLS/socket SMTP + preview mode
+│   │   └── emailService.js       # Native TLS/socket SMTP delivery
 │   └── server.js            # HTTP server, routing, CORS & error handling
 ├── tests/
 │   ├── contact.test.js      # Automated tests for contact endpoint & SMTP

@@ -66,6 +66,10 @@ function assert(condition, message) {
 
 async function runTests() {
   console.log('\n🧪 Running Contact Endpoint Backend Tests...\n');
+  // Keep contact tests offline even if the developer has SMTP credentials.
+  process.env.SMTP_HOST = '';
+  process.env.SMTP_USER = '';
+  process.env.SMTP_PASS = '';
   const server = createServer();
   let passed = 0;
   let failed = 0;
@@ -155,7 +159,7 @@ async function runTests() {
       },
     },
     {
-      name: 'POST /api/contact succeeds with valid submission',
+      name: 'POST /api/contact reports delivery failure when SMTP is missing',
       run: async () => {
         const res = await testRequest(server, {
           method: 'POST',
@@ -167,9 +171,10 @@ async function runTests() {
             message: 'Interested in the Solar System residential installation.',
           },
         });
-        assert(res.status === 200, `Expected 200, got ${res.status}`);
-        assert(res.data.success === true, 'Expected success: true');
-        assert(typeof res.data.message === 'string', 'Expected confirmation message');
+        assert(res.status === 500, `Expected 500, got ${res.status}`);
+        assert(res.data.success === false, 'Expected success: false');
+        assert(!res.data.preview, 'Must not claim a preview was delivered');
+        assert(typeof res.data.error === 'string', 'Expected delivery error');
       },
     },
   ];

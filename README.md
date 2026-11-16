@@ -7,7 +7,7 @@ Official public website for Acecore — renewable clean energy generation and ba
 ## Architecture Overview
 
 - **Frontend**: High-performance React 19 application built with Vite and Framer Motion. Compiles into 100% static HTML, CSS, and client-side JavaScript (`frontend/dist/`).
-- **cPanel Production Backend (Native PHP)**: Zero-dependency PHP API located in `api/` (`contact.php`, `pricing.php`, `pricing.json`) configured with `.htaccess` for Apache URL rewriting and SPA fallback. Runs natively on 100% of cPanel and XAMPP setups.
+- **cPanel Production Backend (Native PHP)**: Zero-dependency PHP API located in `api/` (`contact.php`, `pricing.php`, `pricing.json`) configured with `.htaccess` for Apache URL rewriting and SPA fallback. Requires PHP with cURL and Apache rewrite support for page URLs.
 - **Node.js Local Dev Backend**: Optional Node.js REST API server in `backend/` for local standalone API development.
 
 ### Rendering and SEO behavior
@@ -17,6 +17,12 @@ The frontend is a client-rendered React SPA; the production build does not prere
 The Apache deployment rules provide permanent redirects for legacy aliases, a genuine HTTP 404 for unknown paths, and an `X-Robots-Tag: noindex` header for transaction routes. This behavior applies to the cPanel/Apache package only; configure equivalent redirects, indexing controls, and status handling separately if the site is hosted elsewhere.
 
 ---
+
+## Ready-to-upload cPanel version
+
+Upload and extract `cpanel-deploy.zip` directly into `public_html`. It contains the compiled website and native PHP handlers for pricing, contact email and Paystack. **No Node.js environment, npm, Composer or database is required on cPanel.** Use PHP 8.2+ with cURL and follow [the upload instructions](docs/cpanel-upload.txt). Configure the file `public_html/api/config.php` after extraction, preserving existing SMTP settings. The production frontend calls the PHP endpoints directly.
+
+Node.js is only used on your development computer to rebuild frontend changes. The optional `backend/` Node server is not included in the cPanel ZIP.
 
 ## Quick Start (Local Development)
 
@@ -58,7 +64,8 @@ Run the packaging script from the project root:
 This generates `cpanel-deploy.zip` in your project root containing:
 - Compiled static React application (`index.html`, `assets/`, `favicon/`, `sitemap.xml`, `robots.txt`)
 - Apache `.htaccess` (with SPA route rewrites and `/api/*` handlers)
-- Native PHP API (`api/contact.php`, `api/pricing.php`, `api/pricing.json`, `api/config.php`)
+- Native PHP API (`api/contact.php`, `api/pricing.php`, `api/payments.php`, their supporting files, and `api/config.php`)
+- `UPLOAD-INSTRUCTIONS.txt` with cPanel setup steps
 
 ### Step 2: Upload to cPanel
 1. Log in to your **cPanel** dashboard.
@@ -67,7 +74,7 @@ This generates `cpanel-deploy.zip` in your project root containing:
 4. Right-click `cpanel-deploy.zip` in File Manager and choose **Extract**.
 5. Your website and dynamic PHP endpoints are now live!
 
-### Step 3: Configure SMTP Email on cPanel (Optional)
+### Step 3: Configure Email Delivery on cPanel
 To send live contact form emails through your own mail server:
 1. Open `public_html/api/config.php` in the cPanel File Manager code editor.
 2. Fill in your SMTP details:
@@ -78,9 +85,13 @@ To send live contact form emails through your own mail server:
    define('SMTP_PASS', 'your_password_here');
    define('CONTACT_TO_EMAIL', 'support@acecore.tech');
    ```
-3. Save the file. If left blank, the API runs in **Preview Mode** or falls back to server-level PHP `mail()`.
+3. Save the file. If left blank, the API attempts server-level PHP `mail()`. If that service is unavailable, submissions return an error. Configure SMTP for authenticated delivery; a successful response means the mail server accepted the message, not that inbox delivery is guaranteed.
 
 ---
+
+## Paystack payments
+
+Checkout supports Paystack card and bank transfer payments, full payment or a 70% deposit, server verification, and signed webhooks. Complete the server configuration and test before accepting live payments: [Paystack deployment guide](docs/paystack.md).
 
 ## Repository Structure
 

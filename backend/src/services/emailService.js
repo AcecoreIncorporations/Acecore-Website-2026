@@ -283,25 +283,8 @@ export async function sendContactEmail({ fullName, email, phone, message }) {
 </html>
 `;
 
-  // If SMTP is NOT configured, run in development preview mode
   if (!config.isConfigured) {
-    console.log('\n📧 [SMTP PREVIEW MODE] Contact Form Submission Received');
-    console.log('----------------------------------------------------');
-    console.log(`From:    ${fullName} <${email}>`);
-    console.log(`Phone:   ${phone || 'N/A'}`);
-    console.log(`To:      ${config.toEmail}`);
-    console.log(`Subject: ${subject}`);
-    console.log(`Message:\n${message}`);
-    console.log('----------------------------------------------------');
-    console.log('ℹ️  To send real emails, add your SMTP credentials to backend/.env');
-    console.log('----------------------------------------------------\n');
-
-    return {
-      success: true,
-      messageId: `preview-${Date.now()}`,
-      preview: true,
-      message: 'Inquiry received successfully (development preview mode)',
-    };
+    throw new Error('Email delivery is unavailable: configure SMTP_HOST, SMTP_USER and SMTP_PASS in backend/.env.');
   }
 
   // 1. Try nodemailer if installed

@@ -1,0 +1,46 @@
+ACECORE: CPANEL UPLOAD (NO NODE.JS REQUIRED)
+
+This archive is already built. The server runs Apache + PHP only.
+Do not create a Node.js application or run npm on cPanel.
+
+1. In cPanel, select PHP 8.2 or later and enable the cURL extension.
+2. Open File Manager and go to your domain's document root (usually public_html).
+   Back up the current site and api/config.php if already configured.
+3. Upload this ZIP and extract its contents directly into that root.
+   The structure should be:
+
+   public_html/
+     index.html
+     .htaccess
+     assets/
+     api/
+       config.php
+       contact.php
+       pricing.php
+       pricing.json
+       payments.php
+       payment-service.php
+       payment-catalog.json
+
+   Do not upload the project source or place the files inside frontend/ or dist/.
+   Enable "Show Hidden Files" in File Manager to see .htaccess.
+4. Edit api/config.php (a file inside the api folder).
+   Preserve your SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS values.
+   Set PAYSTACK_SECRET_KEY to your Paystack test key to test first.
+   Set PAYSTACK_SITE_URL to your exact HTTPS origin (for example https://acecore.tech).
+   Set PAYSTACK_ORDER_DIR to a writable PRIVATE directory outside public_html:
+     /home/YOUR_CPANEL_USERNAME/acecore-orders
+   Create that directory in File Manager, using your actual cPanel username.
+5. In Paystack, set the webhook URL to:
+     https://YOUR_DOMAIN/api/payments.php?action=webhook
+   If you enable a whsec_ signing secret, set PAYSTACK_WEBHOOK_SECRET in config.php.
+6. Visit https://YOUR_DOMAIN/api/pricing.php and confirm you see JSON pricing data.
+   Check /checkout loads directly, submit a contact inquiry, and complete a
+   Paystack test payment before switching to a live key and live webhook.
+7. Remove the uploaded ZIP from public_html after extraction.
+
+No database, Node.js, npm or Composer is needed on the hosting account.
+The browser runs the compiled JavaScript; PHP handles email and payments.
+Full-payment and 70% deposit orders are stored privately in PAYSTACK_ORDER_DIR.
+Back up that directory and retain it through future uploads.
+If payment settings are blank, payment cannot run; configure them before launch.

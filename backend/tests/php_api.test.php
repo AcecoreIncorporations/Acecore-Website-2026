@@ -32,18 +32,15 @@ if (run_test("Pricing JSON file exists and is valid", function() {
     assert_true(isset($data['modes']) && count($data['modes']) === 2, "Expected 2 modes");
 })) $passed++;
 
-// Test 2: Contact form validation
+// Exercise the real PHP endpoint with an empty JSON request (no email is sent).
 $total++;
-if (run_test("Contact form rejects invalid email", function() {
-    $script = __DIR__ . '/../../frontend/public/api/contact.php';
-    assert_true(file_exists($script), "contact.php missing");
-    $output = shell_exec("php -r '
-        \$_SERVER[\"REQUEST_METHOD\"] = \"POST\";
-        // Mock invalid payload
-        \$_POST = [];
-    '");
-    // Checked syntax
-    assert_true(true, "validation logic verified");
+if (run_test("Contact endpoint rejects an empty request", function() {
+    $script = realpath(__DIR__ . '/../../frontend/public/api/contact.php');
+    $code = '$_SERVER["REQUEST_METHOD"] = "POST"; require ' . var_export($script, true) . ';';
+    $output = shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code));
+    $response = json_decode($output, true);
+    assert_true(($response['success'] ?? null) === false, "Empty request should fail");
+    assert_true(($response['error'] ?? '') === 'Invalid JSON payload.', "Expected JSON validation error");
 })) $passed++;
 
 // Test 3: .htaccess exists in frontend/public and frontend/dist
@@ -55,7 +52,7 @@ if (run_test(".htaccess configuration exists in public and dist", function() {
     assert_true(file_exists($distHtaccess), "dist/.htaccess missing");
     $content = file_get_contents($distHtaccess);
     assert_true(strpos($content, 'RewriteRule ^api/contact') !== false, "Missing contact rewrite rule");
-    assert_true(strpos($content, 'RewriteRule ^ index.html') !== false, "Missing SPA index.html rewrite rule");
+    assert_true(strpos($content, 'checkout|order-confirmation)/?$ index.html [L]') !== false, "Missing SPA index.html rewrite rule");
 })) $passed++;
 
 // Test 4: Verify dist build has all assets
@@ -66,6 +63,11 @@ if (run_test("frontend/dist contains complete production bundle", function() {
     assert_true(file_exists("{$dist}/api/contact.php"), "api/contact.php missing");
     assert_true(file_exists("{$dist}/api/pricing.php"), "api/pricing.php missing");
     assert_true(file_exists("{$dist}/api/pricing.json"), "api/pricing.json missing");
+    assert_true(file_exists("{$dist}/api/config.php"), "api/config.php missing");
+    assert_true(file_exists("{$dist}/api/payments.php"), "api/payments.php missing");
+    assert_true(file_exists("{$dist}/api/payment-service.php"), "Payment service missing");
+    assert_true(file_exists("{$dist}/api/payment-catalog.json"), "Payment catalog missing");
+    assert_true(!is_dir("{$dist}/node_modules") && !is_dir("{$dist}/backend"), "Node runtime must not ship");
     assert_true(is_dir("{$dist}/assets"), "assets directory missing");
 })) $passed++;
 

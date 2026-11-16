@@ -1,6 +1,6 @@
 import { pricingCopy, pricingModes, pricingPlans } from '../data/pricing.js';
 
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || '/api';
+import { apiEndpoint } from './apiEndpoint';
 
 const DEFAULT_DATA = {
   modes: pricingModes,
@@ -11,7 +11,7 @@ const DEFAULT_DATA = {
 
 export async function getPricing() {
   try {
-    const res = await fetch(`${API_BASE}/pricing`, {
+    const res = await fetch(apiEndpoint('pricing'), {
       headers: {
         Accept: 'application/json',
       },
@@ -44,7 +44,7 @@ export async function getPricing() {
 
 export async function getPlanById(planId) {
   try {
-    const res = await fetch(`${API_BASE}/pricing/${planId}`, {
+    const res = await fetch(import.meta.env.PROD ? apiEndpoint('pricing', { id: planId }) : apiEndpoint(`pricing/${encodeURIComponent(planId)}`), {
       headers: {
         Accept: 'application/json',
       },
@@ -64,7 +64,7 @@ export async function getPlanById(planId) {
 }
 
 export async function updatePlanPrice(planId, pricePayload) {
-  const res = await fetch(`${API_BASE}/pricing/${planId}`, {
+  const res = await fetch(import.meta.env.PROD ? apiEndpoint('pricing', { id: planId }) : apiEndpoint(`pricing/${encodeURIComponent(planId)}`), {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',

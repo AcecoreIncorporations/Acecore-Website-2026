@@ -8,16 +8,23 @@
  */
 
 // --- SMTP Configuration ---
-// If left empty (''), the system operates in Preview Mode or uses server mail()
-define('SMTP_HOST', getenv('SMTP_HOST') ?: '');
+// If left empty (''), delivery uses the hosting server's PHP mail() service.
+define('SMTP_HOST', getenv('SMTP_HOST') ?: 'mail.acecore.tech');
 define('SMTP_PORT', (int)(getenv('SMTP_PORT') ?: 587));
 define('SMTP_SECURE', getenv('SMTP_SECURE') === 'true' || SMTP_PORT === 465);
-define('SMTP_USER', getenv('SMTP_USER') ?: '');
-define('SMTP_PASS', getenv('SMTP_PASS') ?: '');
+define('SMTP_USER', getenv('SMTP_USER') ?: 'support@acecore.tech');
+define('SMTP_PASS', getenv('SMTP_PASS') ?: 'c8EBuemk4D5nVmw');
 
 // --- Notification Recipient & Sender ---
 define('CONTACT_TO_EMAIL', getenv('CONTACT_TO_EMAIL') ?: 'support@acecore.tech');
 define('CONTACT_FROM_EMAIL', getenv('CONTACT_FROM_EMAIL') ?: (SMTP_USER ?: 'support@acecore.tech'));
+
+// --- Paystack (server-only settings; never put the secret key in Vite variables) ---
+define('PAYSTACK_SECRET_KEY', getenv('PAYSTACK_SECRET_KEY') ?: '');
+define('PAYSTACK_WEBHOOK_SECRET', getenv('PAYSTACK_WEBHOOK_SECRET') ?: '');
+define('PAYSTACK_SITE_URL', getenv('PAYSTACK_SITE_URL') ?: 'https://acecore.tech');
+// On cPanel this defaults to a private sibling of public_html.
+define('PAYSTACK_ORDER_DIR', getenv('PAYSTACK_ORDER_DIR') ?: dirname(__DIR__, 2) . '/acecore-orders');
 
 // --- Helper: CORS & JSON Header ---
 function send_json_response($status, $data) {

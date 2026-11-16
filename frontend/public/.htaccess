@@ -9,6 +9,8 @@
   # ----------------------------------------------------------------------------
   # 1. API Endpoint Routing
   # ----------------------------------------------------------------------------
+  RewriteRule ^api/payments/(initialize|verify|webhook)/?$ api/payments.php?action=$1 [L,QSA]
+
   # Route /api/contact -> /api/contact.php
   RewriteRule ^api/contact/?$ api/contact.php [L,QSA]
 
