@@ -4,7 +4,7 @@ import Button from '../../ui/Button';
 import {
   comparisonCopy,
   comparisonProducts,
-  comparisonSpecifications,
+  comparisonSpecificationSections,
   defaultComparisonProductId,
 } from '../../../data/powercellComparison';
 import { comparisonProductToModel } from '../../../data/requestQuote';
@@ -73,12 +73,20 @@ export default function MobileComparison() {
       </div>
 
       <ul className="comparison-mobile__specs">
-        {comparisonSpecifications.map((spec) => (
-          <li key={spec.id} className="comparison-mobile__spec">
-            <span className="comparison-mobile__spec-label">{spec.label}</span>
-            <span className="comparison-mobile__spec-value">
-              {spec.values[selected.id]}
-            </span>
+        {comparisonSpecificationSections.map((section) => (
+          <li key={section.id} className="comparison-mobile__spec-group">
+            <h3 className="comparison-mobile__spec-section-title">{section.title}</h3>
+            <p className="comparison-mobile__spec-product">{selected.name}</p>
+            <ul className="comparison-mobile__spec-group-list">
+              {section.specifications.map((spec) => (
+                <li key={spec.id} className="comparison-mobile__spec">
+                  <span className="comparison-mobile__spec-label">{spec.label}</span>
+                  <span className="comparison-mobile__spec-value">
+                    {spec.values[selected.id]}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ul>

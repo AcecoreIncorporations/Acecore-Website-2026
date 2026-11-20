@@ -202,6 +202,14 @@
   line-height: 1.5;
 }
 
+.power-cap-card__rating {
+  margin: 0.5rem 0 0;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .power-cap-card__body {
   margin-top: 3.75rem;
 }

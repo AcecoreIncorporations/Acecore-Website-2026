@@ -2,7 +2,7 @@ import ComparisonChooseButton from './ComparisonChooseButton';
 import {
   comparisonCopy,
   comparisonProducts,
-  comparisonSpecifications,
+  comparisonSpecificationSections,
 } from '../../../data/powercellComparison';
 
 function CellValue({ value }) {
@@ -50,7 +50,7 @@ export default function DesktopComparisonTable() {
           </tr>
           <tr className="comparison-table__section-row">
             <th scope="col">{comparisonCopy.featureHeader}</th>
-            {comparisonProducts.map((product) => (
+            {/* {comparisonProducts.map((product) => (
               <th
                 key={product.id}
                 scope="col"
@@ -58,23 +58,58 @@ export default function DesktopComparisonTable() {
               >
                 {product.name}
               </th>
-            ))}
+            ))} */}
           </tr>
         </thead>
         <tbody>
-          {comparisonSpecifications.map((spec) => (
-            <tr key={spec.id}>
-              <th scope="row">{spec.label}</th>
+          {comparisonSpecificationSections.flatMap((section, index) => [
+            ...(index > 0
+              ? [
+                  <tr
+                    key={`spacer-${section.id}`}
+                    className="comparison-table__group-spacer"
+                    aria-hidden="true"
+                  >
+                    <td colSpan={comparisonProducts.length + 1} />
+                  </tr>,
+                ]
+              : []),
+            <tr key={`section-${section.id}`} className="comparison-table__group-row">
+              <th scope="rowgroup" colSpan={comparisonProducts.length + 1}>
+                {section.title}
+              </th>
+            </tr>,
+            <tr
+              key={`products-${section.id}`}
+              className="comparison-table__group-products"
+            >
+              <th scope="col">
+                <span className="visually-hidden">{comparisonCopy.featureHeader}</span>
+              </th>
               {comparisonProducts.map((product) => (
-                <td
+                <th
                   key={product.id}
+                  scope="col"
                   className={product.recommended ? 'is-recommended' : undefined}
                 >
-                  <CellValue value={spec.values[product.id]} />
-                </td>
+                  {product.name}
+                </th>
               ))}
-            </tr>
-          ))}
+            </tr>,
+            ...section.specifications.map((spec) => (
+              <tr key={spec.id}>
+                <th scope="row">{spec.label}</th>
+                {comparisonProducts.map((product) => (
+                  <td
+                    key={product.id}
+                    className={product.recommended ? 'is-recommended' : undefined}
+                  >
+                    <CellValue value={spec.values[product.id]} />
+                  </td>
+                ))}
+              </tr>
+            )),
+          ])}
           <tr className="comparison-table__cta-row">
             <th scope="row">
               <span className="visually-hidden">Choose a Powercell</span>

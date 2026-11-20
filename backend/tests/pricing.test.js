@@ -78,6 +78,9 @@ async function runTests() {
     if (!Array.isArray(pricing.data.data.plans) || pricing.data.data.plans.length !== 3) {
       throw new Error(`Expected 3 pricing plans, got: ${pricing.data.data.plans?.length}`);
     }
+    if (JSON.stringify(pricing.data.data.modes.map(({ id }) => id)) !== JSON.stringify(['powercell', 'solar'])) {
+      throw new Error(`Pricing modes are in the wrong order: ${JSON.stringify(pricing.data.data.modes)}`);
+    }
     console.log(`✓ GET /api/pricing returned ${pricing.data.data.plans.length} plans successfully`);
 
     // Test 3: GET /api/pricing/prime
@@ -114,33 +117,33 @@ async function runTests() {
       throw new Error(`POST /api/pricing/reset failed`);
     }
     const verifyReset = await testRequest(server, { url: '/api/pricing/prime' });
-    if (verifyReset.data.data.prices.solar !== '₦3,050,000') {
+    if (verifyReset.data.data.prices.solar !== '₦1,150,000') {
       throw new Error(`Reset failed: ${verifyReset.data.data.prices.solar}`);
     }
     const resetPricing = await testRequest(server, { url: '/api/pricing' });
     const expectedPrices = {
-      prime: { solar: '₦3,050,000', powercell: '₦2,600,000' },
-      'prime-plus': { solar: '₦5,200,000', powercell: '₦4,300,000' },
-      ultra: { solar: '₦10,000,000', powercell: '₦8,200,000' },
+      prime: { solar: '₦1,150,000', powercell: '₦950,000' },
+      'prime-plus': { solar: '₦2,850,000', powercell: '₦2,400,000' },
+      ultra: { solar: '₦5,200,000', powercell: '₦4,300,000' },
     };
     const expectedInstalments = {
       prime: {
-        solar: ['₦1,087,833', '₦838,750', '₦689,300'],
-        powercell: ['₦927,333', '₦715,000', '₦587,600'],
+        solar: ['₦410,167', '₦316,250', '₦259,900'],
+        powercell: ['₦338,833', '₦261,250', '₦214,700'],
       },
       'prime-plus': {
+        solar: ['₦1,016,500', '₦783,750', '₦644,100'],
+        powercell: ['₦856,000', '₦660,000', '₦542,400'],
+      },
+      ultra: {
         solar: ['₦1,854,667', '₦1,430,000', '₦1,175,200'],
         powercell: ['₦1,533,667', '₦1,182,500', '₦971,800'],
       },
-      ultra: {
-        solar: ['₦3,566,667', '₦2,750,000', '₦2,260,000'],
-        powercell: ['₦2,924,667', '₦2,255,000', '₦1,853,200'],
-      },
     };
     const expectedSolarSpecs = {
-      prime: ['Three 610w Solar Panels'],
-      'prime-plus': ['Six 610w Solar Panels'],
-      ultra: ['Twelve 610w Solar Panels'],
+      prime: ['Two 400w Solar Panels'],
+      'prime-plus': ['Three 610w Solar Panels'],
+      ultra: ['Six 610w Solar Panels'],
     };
     for (const plan of resetPricing.data.data.plans) {
       const expected = expectedPrices[plan.id];

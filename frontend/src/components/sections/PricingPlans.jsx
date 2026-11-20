@@ -5,7 +5,7 @@ import { usePricing } from '../../hooks/usePricing';
 
 export default function PricingPlans() {
   const { modes, copy, plans } = usePricing();
-  const [mode, setMode] = useState('solar');
+  const [mode, setMode] = useState('powercell');
   const [openPlanId, setOpenPlanId] = useState(null);
   const activeIndex = Math.max(
     0,

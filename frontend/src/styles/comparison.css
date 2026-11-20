@@ -193,6 +193,40 @@
   background: #125347;
 }
 
+.comparison-table__group-row th {
+  padding: 1rem;
+  background: #0f3d36;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.comparison-table__group-products th {
+  padding-block: 0.65rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  background: #171b1a;
+}
+
+.comparison-table__group-products th:first-child {
+  text-align: left;
+}
+
+.comparison-table__group-products th.is-recommended {
+  background: rgba(1, 147, 124, 0.18);
+}
+
+.comparison-table__group-spacer td {
+  height: 1rem;
+  padding: 0;
+  border: 0;
+  background: #000000;
+  line-height: 0;
+}
+
 .comparison-table tbody th[scope="row"] {
   text-align: left;
   color: rgba(255, 255, 255, 0.88);
@@ -219,9 +253,28 @@
   text-align: center;
 }
 
-.comparison-section__footnotes {
+.comparison-section__notes {
   width: min(100%, 68.75rem);
   margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.comparison-section__note-group {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.comparison-section__notes-title {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.comparison-section__footnotes {
+  width: 100%;
+  margin: 0;
   padding: 0 0 0 1.1rem;
   list-style: disc;
   display: grid;
@@ -338,10 +391,43 @@
   margin: 0;
   padding: 0;
   display: grid;
+  gap: 1rem;
   border-radius: 14px;
   overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.comparison-mobile__spec-group {
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
   background: #121514;
+}
+
+.comparison-mobile__spec-section-title {
+  margin: 0;
+  padding: 1rem;
+  background: #0f3d36;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.comparison-mobile__spec-product {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  background: #171b1a;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.comparison-mobile__spec-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .comparison-mobile__spec {
@@ -402,8 +488,11 @@
     display: block;
   }
 
-  .comparison-section__footnotes {
+  .comparison-section__notes {
     width: 100%;
+  }
+
+  .comparison-section__footnotes {
     padding-left: 1.15rem;
     font-size: 0.875rem;
   }
@@ -454,9 +543,11 @@
     text-align: right;
   }
 
-  .comparison-section__footnotes {
+  .comparison-section__notes {
     max-width: 40rem;
-    margin-inline: auto;
+  }
+
+  .comparison-section__footnotes {
     font-size: 0.9375rem;
   }
 }

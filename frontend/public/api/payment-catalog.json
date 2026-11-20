@@ -5,42 +5,42 @@
       "model": "prime",
       "config": "solar",
       "name": "POWERCELL PRIME",
-      "amount": 3050000
+      "amount": 1150000
     },
     {
       "id": "prime-no-panel",
       "model": "prime",
       "config": "powercell",
       "name": "POWERCELL PRIME",
-      "amount": 2600000
+      "amount": 950000
     },
     {
       "id": "prime-plus-solar",
       "model": "prime-plus",
       "config": "solar",
       "name": "POWERCELL PRIME+",
-      "amount": 5200000
+      "amount": 2850000
     },
     {
       "id": "prime-plus-no-panel",
       "model": "prime-plus",
       "config": "powercell",
       "name": "POWERCELL PRIME+",
-      "amount": 4300000
+      "amount": 2400000
     },
     {
       "id": "ultra-solar",
       "model": "ultra",
       "config": "solar",
-      "name": "POWERCELL ULTRA",
-      "amount": 10000000
+      "name": "POWERCELL ULTRA+",
+      "amount": 5200000
     },
     {
       "id": "ultra-no-panel",
       "model": "ultra",
       "config": "powercell",
-      "name": "POWERCELL ULTRA",
-      "amount": 8200000
+      "name": "POWERCELL ULTRA+",
+      "amount": 4300000
     }
   ],
   "materials": {

@@ -3,7 +3,7 @@ import DesktopComparisonTable from './DesktopComparisonTable';
 import MobileComparison from './MobileComparison';
 import {
   comparisonCopy,
-  comparisonFootnotes,
+  comparisonNotes,
 } from '../../../data/powercellComparison';
 
 export default function ComparisonSection() {
@@ -35,11 +35,18 @@ export default function ComparisonSection() {
         </Reveal>
 
         <Reveal delay={0.18} y={20}>
-          <ul className="comparison-section__footnotes">
-            {comparisonFootnotes.map((note) => (
-              <li key={note}>{note}</li>
+          <div className="comparison-section__notes">
+            {comparisonNotes.map((group) => (
+              <section key={group.id} className="comparison-section__note-group">
+                <h3 className="comparison-section__notes-title">{group.title}</h3>
+                <ul className="comparison-section__footnotes">
+                  {group.items.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         </Reveal>
       </div>
     </section>

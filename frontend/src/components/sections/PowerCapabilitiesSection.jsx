@@ -48,6 +48,7 @@ function PowerCapabilityCard({ model }) {
       <header className="power-cap-card__header">
         <h3 className="power-cap-card__title">{model.name}</h3>
         <p className="power-cap-card__description">{model.description}</p>
+        <p className="power-cap-card__rating">{model.powerRating}</p>
       </header>
       <CapabilityBody model={model} />
     </article>
@@ -72,6 +73,7 @@ function PowerCapabilityAccordion({ model, isOpen, onToggle }) {
         <span className="power-cap-card__trigger-copy">
           <h3 className="power-cap-card__title">{model.name}</h3>
           <p className="power-cap-card__description">{model.description}</p>
+          <p className="power-cap-card__rating">{model.powerRating}</p>
         </span>
         <span className="power-cap-card__chevron" aria-hidden="true" />
       </button>
