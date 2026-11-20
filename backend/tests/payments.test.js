@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildPaymentOrder, validatePayment, initializePayment, verifyPayment, paymentWebhook, verifyWebhookSignature } from '../src/services/paymentService.js';
 import { getQuotePackages, getQuoteReceiptAddOns } from '../../frontend/src/data/requestQuote.js';
-const input = { packageId: 'prime-solar', expectedTotal: 3280000, paymentPlan: 'full', paymentMethod: 'card', email: 'buyer@example.com', customerName: 'Test Buyer', address: 'Test address', facilityType: 'bungalow', state: 'rivers' };
+const input = { packageId: 'prime-solar', expectedTotal: 1380000, paymentPlan: 'full', paymentMethod: 'card', email: 'buyer@example.com', customerName: 'Test Buyer', address: 'Test address', facilityType: 'bungalow', state: 'rivers' };
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'acecore-payments-'));
 const savedEnvironment = { ...process.env };
 const originalFetch = globalThis.fetch;
@@ -25,10 +25,10 @@ try {
   assert.equal(verifyWebhookSignature(raw, { 'paystack-signature': header }, 1400), false);
   assert.equal(verifyWebhookSignature(raw, { 'x-paystack-signature': sign('sk_test_mock', raw) }), false);
   const order = buildPaymentOrder(input);
-  assert.equal(order.payment.amount, 328000000);
+  assert.equal(order.payment.amount, 138000000);
   const deposit = buildPaymentOrder({ ...input, paymentPlan: 'deposit' });
-  assert.equal(deposit.payment.amount, 229600000);
-  assert.equal(deposit.payment.remainingBalance, 98400000);
+  assert.equal(deposit.payment.amount, 96600000);
+  assert.equal(deposit.payment.remainingBalance, 41400000);
   for (const patch of [{ expectedTotal: 1 }, { packageId: '../bad' }, { paymentPlan: 'free' }, { email: 'invalid' }, { facilityType: {} }]) assert.throws(() => buildPaymentOrder({ ...input, ...patch }));
   for (const item of getQuotePackages()) {
     for (const facilityType of ['bungalow', 'duplex', 'storyBuilding', 'warehouse', 'other']) {
@@ -50,7 +50,7 @@ try {
     assert.equal(options.headers.Authorization, 'Bearer sk_test_mock');
     if (url.endsWith('/initialize')) {
       initialized = JSON.parse(options.body);
-      assert.equal(initialized.amount, 229600000);
+      assert.equal(initialized.amount, 96600000);
       assert.deepEqual(initialized.channels, ['bank_transfer']);
       assert.equal(initialized.callback_url, 'http://localhost:5173/checkout?payment=return');
       return { ok: true, json: async () => ({ status: true, data: { authorization_url: 'https://checkout.paystack.com/mock' } }) };
@@ -68,7 +68,7 @@ try {
   await paymentWebhook({ event: 'charge.success', data: { reference: started.reference, amount: 1 } });
   const paid = await verifyPayment(started.reference);
   assert.equal(paid.payment.status, 'success');
-  assert.equal(paid.payment.amount, 229600000);
+  assert.equal(paid.payment.amount, 96600000);
   assert.equal((await verifyPayment(started.reference)).orderId, paid.orderId);
   assert.equal(fs.readdirSync(directory).length, 1);
   await assert.rejects(verifyPayment('../outside'));

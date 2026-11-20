@@ -14,12 +14,12 @@ check(!payment_webhook_signature($raw . ' ', $header, null, 1000), 'Tampered sig
 check(!payment_webhook_signature($raw, $header, null, 1400), 'Expired signature');
 check(!payment_webhook_signature($raw, null, null, 1000), 'Missing signature');
 $catalog = json_decode(file_get_contents(__DIR__ . '/../../frontend/public/api/payment-catalog.json'), true);
-$input = ['packageId' => 'prime-solar', 'expectedTotal' => 3280000, 'paymentPlan' => 'full', 'paymentMethod' => 'card', 'email' => 'buyer@example.com', 'customerName' => 'Test Buyer', 'address' => 'Test address', 'facilityType' => 'bungalow', 'state' => 'rivers'];
+$input = ['packageId' => 'prime-solar', 'expectedTotal' => 1380000, 'paymentPlan' => 'full', 'paymentMethod' => 'card', 'email' => 'buyer@example.com', 'customerName' => 'Test Buyer', 'address' => 'Test address', 'facilityType' => 'bungalow', 'state' => 'rivers'];
 $order = payment_order($input, $catalog);
-check($order['payment']['amount'] === 328000000, 'Full payment amount');
+check($order['payment']['amount'] === 138000000, 'Full payment amount');
 $deposit = payment_order(array_merge($input, ['paymentPlan' => 'deposit']), $catalog);
-check($deposit['payment']['amount'] === 229600000, 'Deposit amount');
-check($deposit['payment']['remainingBalance'] === 98400000, 'Remaining balance');
+check($deposit['payment']['amount'] === 96600000, 'Deposit amount');
+check($deposit['payment']['remainingBalance'] === 41400000, 'Remaining balance');
 foreach ([['expectedTotal' => 1], ['packageId' => '../bad'], ['email' => 'bad'], ['paymentPlan' => 'free'], ['state' => []]] as $patch) rejected(function() use ($input, $patch, $catalog) { payment_order(array_merge($input, $patch), $catalog); });
 $transaction = ['status' => 'success', 'reference' => $order['payment']['reference'], 'currency' => 'NGN', 'amount' => $order['payment']['amount'], 'domain' => 'test', 'customer' => ['email' => $order['email']], 'id' => 123];
 check(payment_validate_transaction($order, $transaction)['payment']['status'] === 'success', 'Successful verification');
