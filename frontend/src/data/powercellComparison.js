@@ -112,17 +112,17 @@ export const comparisonSpecificationSections = [
       {
         id: 'configuration',
         label: 'Configuration',
-        values: { prime: '16S', primePlus: '16S', ultra: '16S' },
+        values: { prime: '4S', primePlus: '8S', ultra: '16S' },
       },
       {
         id: 'nominal-pack-voltage',
         label: 'Nominal pack voltage',
-        values: { prime: '51.2 V', primePlus: '51.2 V', ultra: '51.2 V' },
+        values: { prime: '12.8 V', primePlus: '25.6 V', ultra: '51.2 V' },
       },
       {
         id: 'charge-voltage',
         label: 'Charge voltage',
-        values: { prime: '54.8 V', primePlus: '54.8 V', ultra: '54.8 V' },
+        values: { prime: '16.2 V', primePlus: '28.4 V', ultra: '54.8 V' },
       },
       {
         id: 'nominal-energy',

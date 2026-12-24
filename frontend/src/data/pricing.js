@@ -71,7 +71,7 @@ export const pricingPlans = [
   }),
   createPlan({
     id: 'ultra',
-    name: 'POWERCELL ULTRA+',
+    name: 'POWERCELL ULTRA',
     solarPrice: 5_200_000,
     powercellPrice: 4_300_000,
     specs: ['5kVA Output', '10kWh Capacity'],
