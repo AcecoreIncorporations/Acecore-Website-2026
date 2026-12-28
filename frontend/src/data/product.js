@@ -13,7 +13,7 @@ export const productHeroStats = [
   },
   {
     id: 'capacity',
-    value: '5 kWH',
+    value: '10 kWH',
     label: 'Battery Capacity',
     icon: 'capacity',
   },
